@@ -147,6 +147,24 @@
       },
       "filter_interval": {
         "name": "Filterwechselintervall"
+      },
+      "boost_supply_speed": {
+        "name": "Boost-Zuluftstufe"
+      },
+      "boost_extract_speed": {
+        "name": "Boost-Abluftstufe"
+      },
+      "fireplace_supply_speed": {
+        "name": "Kamin-Zuluftstufe"
+      },
+      "fireplace_extract_speed": {
+        "name": "Kamin-Abluftstufe"
+      },
+      "humidity_setpoint": {
+        "name": "Feuchtesollwert"
+      },
+      "winter_summer_temperature": {
+        "name": "Übergangstemperatur Winter/Sommer"
       }
     },
     "select": {
@@ -198,6 +216,9 @@
       },
       "cooling_active": {
         "name": "Kühlung aktiv"
+      },
+      "fireplace_active": {
+        "name": "Kaminmodus"
       }
     }
   },

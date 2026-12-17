@@ -150,6 +150,24 @@
       },
       "filter_interval": {
         "name": "Filtro keitimo intervalas"
+      },
+      "boost_supply_speed": {
+        "name": "Boost tiekimo ventiliatoriaus greitis"
+      },
+      "boost_extract_speed": {
+        "name": "Boost ištraukimo ventiliatoriaus greitis"
+      },
+      "fireplace_supply_speed": {
+        "name": "Židinio režimo tiekimo greitis"
+      },
+      "fireplace_extract_speed": {
+        "name": "Židinio režimo ištraukimo greitis"
+      },
+      "humidity_setpoint": {
+        "name": "Drėgmės tikslas"
+      },
+      "winter_summer_temperature": {
+        "name": "Žiemos/vasaros perjungimo temperatūra"
       }
     },
     "select": {
@@ -201,6 +219,9 @@
       },
       "cooling_active": {
         "name": "Aktyvus vėsinimas"
+      },
+      "fireplace_active": {
+        "name": "Židinio režimas"
       }
     }
   },

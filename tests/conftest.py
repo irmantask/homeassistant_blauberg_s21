@@ -53,7 +53,9 @@ def snapshot():
 def client(snapshot):
     client = MagicMock(spec=S21Client)
     client.poll.return_value = snapshot
-    client.filter_interval_days = 90
+    settings = {19: 100, 20: 90, 21: 60, 22: 40, 45: 60, 52: 7, 58: 90}
+    client.setting.side_effect = settings.get
+    client.is_fireplace = False
     with (
         patch("custom_components.blauberg_s21.S21Client", return_value=client),
         patch(

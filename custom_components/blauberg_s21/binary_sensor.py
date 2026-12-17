@@ -64,7 +64,12 @@ SENSORS = (
 async def async_setup_entry(
     hass: HomeAssistant, entry: S21ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    async_add_entities(S21BinarySensor(entry, description) for description in SENSORS)
+    async_add_entities(
+        [
+            *(S21BinarySensor(entry, description) for description in SENSORS),
+            S21FireplaceSensor(entry),
+        ]
+    )
 
 
 class S21BinarySensor(S21Entity, BinarySensorEntity):
@@ -79,3 +84,16 @@ class S21BinarySensor(S21Entity, BinarySensorEntity):
     @property
     def is_on(self) -> bool | None:
         return self.entity_description.value_fn(self.coordinator.data)
+
+
+class S21FireplaceSensor(S21Entity, BinarySensorEntity):
+    """Fireplace mode, started by the fireplace switch input (coil 4)."""
+
+    _attr_translation_key = "fireplace_active"
+
+    def __init__(self, entry: S21ConfigEntry) -> None:
+        super().__init__(entry, "fireplace_active")
+
+    @property
+    def is_on(self) -> bool | None:
+        return self.coordinator.client.is_fireplace

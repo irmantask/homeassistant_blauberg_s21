@@ -1,15 +1,35 @@
 """Configured manual percentages, independent of actual fan readings."""
 
 import math
+from collections.abc import Callable
+from dataclasses import dataclass
 
-from homeassistant.components.number import NumberEntity, NumberMode
-from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime
+from homeassistant.components.number import (
+    NumberEntity,
+    NumberEntityDescription,
+    NumberMode,
+)
+from homeassistant.const import (
+    PERCENTAGE,
+    EntityCategory,
+    UnitOfTemperature,
+    UnitOfTime,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from pybls21 import BypassType
+from pybls21 import BypassType, ClimateDevice
 
-from .client import FILTER_INTERVAL_MAX
+from .client import (
+    HR_BOOST_EX_SPEED,
+    HR_BOOST_SU_SPEED,
+    HR_FPLC_EX_SPEED,
+    HR_FPLC_SU_SPEED,
+    HR_SET_FILTER_TIMER,
+    HR_SET_RH,
+    HR_SET_TEMP_WINTER_SUMMER,
+    SETTING_RANGES,
+)
 from .climate import schedule_active_error
 from .coordinator import S21ConfigEntry
 from .entity import S21Entity
@@ -26,7 +46,11 @@ async def async_setup_entry(
         BypassType.ROTOR_ANALOGUE,
     ):
         entities.append(S21Percentage(entry, "manual_bypass_position"))
-    entities.append(S21FilterInterval(entry))
+    entities.extend(
+        S21Setting(entry, description)
+        for description in SETTINGS
+        if description.available_fn(entry.runtime_data.data)
+    )
     async_add_entities(entities)
 
 
@@ -87,23 +111,70 @@ class S21Percentage(S21Entity, NumberEntity):
         await self.coordinator.async_execute(command)
 
 
-class S21FilterInterval(S21Entity, NumberEntity):
-    """Filter replacement interval in days; 0 turns the timer off."""
+@dataclass(frozen=True, kw_only=True)
+class S21SettingDescription(NumberEntityDescription):
+    address: int
+    available_fn: Callable[[ClimateDevice], bool] = lambda d: True
 
-    _attr_translation_key = "filter_interval"
+
+SETTINGS = (
+    S21SettingDescription(
+        key="filter_interval",
+        translation_key="filter_interval",
+        address=HR_SET_FILTER_TIMER,
+        native_unit_of_measurement=UnitOfTime.DAYS,
+    ),
+    *(
+        S21SettingDescription(
+            key=key,
+            translation_key=key,
+            address=address,
+            native_unit_of_measurement=PERCENTAGE,
+        )
+        for key, address in (
+            ("boost_supply_speed", HR_BOOST_SU_SPEED),
+            ("boost_extract_speed", HR_BOOST_EX_SPEED),
+            ("fireplace_supply_speed", HR_FPLC_SU_SPEED),
+            ("fireplace_extract_speed", HR_FPLC_EX_SPEED),
+        )
+    ),
+    S21SettingDescription(
+        key="humidity_setpoint",
+        translation_key="humidity_setpoint",
+        address=HR_SET_RH,
+        native_unit_of_measurement=PERCENTAGE,
+        # Only useful with a humidity sensor fitted.
+        available_fn=lambda d: d.current_humidity is not None,
+    ),
+    S21SettingDescription(
+        key="winter_summer_temperature",
+        translation_key="winter_summer_temperature",
+        address=HR_SET_TEMP_WINTER_SUMMER,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    ),
+)
+
+
+class S21Setting(S21Entity, NumberEntity):
+    """A documented device setting stored in a holding register."""
+
+    entity_description: S21SettingDescription
     _attr_entity_category = EntityCategory.CONFIG
-    _attr_native_min_value = 0
-    _attr_native_max_value = FILTER_INTERVAL_MAX
     _attr_native_step = 1
-    _attr_native_unit_of_measurement = UnitOfTime.DAYS
     _attr_mode = NumberMode.BOX
 
-    def __init__(self, entry: S21ConfigEntry) -> None:
-        super().__init__(entry, "filter_interval")
+    def __init__(
+        self, entry: S21ConfigEntry, description: S21SettingDescription
+    ) -> None:
+        super().__init__(entry, description.key)
+        self.entity_description = description
+        low, high = SETTING_RANGES[description.address]
+        self._attr_native_min_value = low
+        self._attr_native_max_value = high
 
     @property
     def native_value(self) -> float | None:
-        return self.coordinator.client.filter_interval_days
+        return self.coordinator.client.setting(self.entity_description.address)
 
     async def async_set_native_value(self, value: float) -> None:
         if (
@@ -111,10 +182,8 @@ class S21FilterInterval(S21Entity, NumberEntity):
             or not math.isfinite(value)
             or not value.is_integer()
         ):
-            raise ServiceValidationError(
-                "Filter interval must be a whole number of days"
-            )
-        days = int(value)
+            raise ServiceValidationError("Value must be a whole number")
+        address, number = self.entity_description.address, int(value)
         await self.coordinator.async_execute(
-            lambda: self.coordinator.client.set_filter_interval_days(days)
+            lambda: self.coordinator.client.set_setting(address, number)
         )

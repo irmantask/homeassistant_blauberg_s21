@@ -160,7 +160,8 @@ async def test_manual_fan_percentage_confirms_configured_value(
         },
         blocking=True,
     )
-    assert client.mock_calls[-3:] == [
+    io_calls = [c for c in client.mock_calls if c[0] != "setting"]
+    assert io_calls[-3:] == [
         call.set_manual_fan_speed_percent(42),
         call.set_fan_mode(255),
         call.poll(),

@@ -79,8 +79,19 @@ Valid zero readings stay zero.
 
 Timer/schedule switches toggle settings already configured on the unit; they do
 not edit schedules or timer durations. The filter-reset button restarts the
-existing interval. The “Filter replacement interval” number (configuration) sets
-that interval in days: 0 turns the filter timer off, otherwise 70–365 (HR 58).
+existing interval.
+
+Configuration numbers for documented S21 settings (holding registers from the
+B55-8-1 Modbus table, read from the existing poll without extra requests):
+
+- Filter replacement interval in days: 0 turns the timer off, otherwise 70–365 (HR 58).
+- Boost supply/extract fan speed, 0–100 % (HR 19, 20).
+- Fireplace supply/extract fan speed, 0–100 % (HR 21, 22).
+- Humidity setpoint, 40–80 % (HR 45), only when a humidity sensor is fitted.
+- Winter/summer changeover temperature, 5–15 °C (HR 52).
+
+A read-only “Fireplace mode” binary sensor shows coil 4 (mode started by the
+fireplace switch input).
 
 Filter attention uses the controller's IR31 status: 0 means clean; 1 means the
 intake filter is clogged; 2 means the extract filter is clogged; 3 means both

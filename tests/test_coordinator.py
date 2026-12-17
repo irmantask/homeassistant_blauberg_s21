@@ -58,7 +58,8 @@ async def test_commands_and_confirmation_polls_are_serialized(hass, entry, clien
             if task and not task.done():
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
-    assert [item[0] for item in client.mock_calls] == [
+    # Entities read cached settings on every update; only I/O order matters.
+    assert [item[0] for item in client.mock_calls if item[0] != "setting"] == [
         "turn_on",
         "poll",
         "turn_off",

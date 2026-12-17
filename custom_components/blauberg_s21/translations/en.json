@@ -147,6 +147,24 @@
       },
       "filter_interval": {
         "name": "Filter replacement interval"
+      },
+      "boost_supply_speed": {
+        "name": "Boost supply fan speed"
+      },
+      "boost_extract_speed": {
+        "name": "Boost extract fan speed"
+      },
+      "fireplace_supply_speed": {
+        "name": "Fireplace supply fan speed"
+      },
+      "fireplace_extract_speed": {
+        "name": "Fireplace extract fan speed"
+      },
+      "humidity_setpoint": {
+        "name": "Humidity setpoint"
+      },
+      "winter_summer_temperature": {
+        "name": "Winter/summer changeover temperature"
       }
     },
     "select": {
@@ -198,6 +216,9 @@
       },
       "cooling_active": {
         "name": "Cooling active"
+      },
+      "fireplace_active": {
+        "name": "Fireplace mode"
       }
     }
   },
