@@ -1,5 +1,24 @@
 # Blauberg S21 for Home Assistant
 
+> Fork of [jvitkauskas/homeassistant_blauberg_s21](https://github.com/jvitkauskas/homeassistant_blauberg_s21)
+> 0.6.2. Versions are numbered `<upstream>.<n>` (this one: 0.6.2.1).
+>
+> Changes compared to upstream:
+>
+> - While the weekly schedule is on, the climate entity shows the scheduled fan
+>   level, and manual fan changes are refused with a clear message (the
+>   schedule would override them). Upstream issue #12.
+> - Filter replacement interval setting (HR 58).
+> - Boost and fireplace supply/extract fan speeds, humidity setpoint and
+>   winter/summer changeover temperature (HR 19-22, 45, 52).
+> - Fireplace mode sensor (coil 4, upstream issue #24).
+> - Optional sensors, disabled by default: control panel and extra supply
+>   temperatures, return water, external humidity, CO2, PM2.5, VOC and the
+>   clock battery.
+>
+> Register numbers come from the S21 Modbus table (B55-8-1). Install from this
+> repository as a custom integration.
+
 Control a Blauberg S21 ventilation unit locally over Modbus TCP. Requires
 **Home Assistant 2026.9.4 or newer** (Python 3.14.2+) and uses `pybls21==5.2.0`.
 
