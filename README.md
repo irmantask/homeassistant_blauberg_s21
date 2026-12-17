@@ -12,8 +12,8 @@
 > - Boost and fireplace supply/extract fan speeds, humidity setpoint and
 >   winter/summer changeover temperature (HR 19-22, 45, 52).
 > - Fireplace mode sensor (coil 4, upstream issue #24).
-> - Optional sensors, disabled by default: control panel and extra supply
->   temperatures, return water, external humidity, CO2, PM2.5, VOC and the
+> - Optional sensors (disable the ones not fitted): control panel and extra
+>   supply temperatures, return water, external humidity, CO2, PM2.5, VOC and the
 >   clock battery.
 > - Diagnostic sensors for the configured main heater, cooler, frost protection
 >   and temperature control sensor (HR 53-56).
@@ -111,7 +111,7 @@ B55-8-1 Modbus table, read from the existing poll without extra requests):
 - Humidity setpoint, 40–80 % (HR 45), only when a humidity sensor is fitted.
 - Winter/summer changeover temperature, 5–15 °C (HR 52).
 
-Optional sensors, disabled by default (enable the ones fitted to your unit):
+Optional sensors (disable the ones not fitted to your unit; they show unknown):
 control panel temperature, supply temperatures after the pre/main heater,
 return water temperature, external humidity, CO2, PM2.5 and VOC (main and
 external sensors), and the clock battery voltage. Missing sensors show unknown.

@@ -133,7 +133,7 @@ async def test_optional_sensor_entity(hass, entry, client):
     client.temperature.return_value = 21.5
     panel = S21OptionalSensor(entry, OPTIONAL_SENSORS[0])
     assert panel.native_value == 21.5
-    assert not OPTIONAL_SENSORS[0].entity_registry_enabled_default
+    assert OPTIONAL_SENSORS[0].entity_registry_enabled_default
 
 
 async def test_config_states():

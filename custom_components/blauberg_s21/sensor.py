@@ -292,7 +292,6 @@ def _temperature(key: str, address: int) -> S21OptionalSensorDescription:
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False,
         client_fn=lambda c: c.temperature(address),
     )
 
@@ -306,7 +305,6 @@ def _reading(
         device_class=device_class,
         native_unit_of_measurement=unit,
         state_class=SensorStateClass.MEASUREMENT,
-        entity_registry_enabled_default=False,
         client_fn=lambda c: c.reading(address),
     )
 
@@ -349,14 +347,13 @@ OPTIONAL_SENSORS = (
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
         client_fn=lambda c: c.battery_voltage(),
     ),
 )
 
 
 class S21OptionalSensor(S21Entity, SensorEntity):
-    """Optional sensor, disabled by default; enable it if it is fitted."""
+    """Optional sensor; disable it if it is not fitted (it shows unknown)."""
 
     entity_description: S21OptionalSensorDescription
 
