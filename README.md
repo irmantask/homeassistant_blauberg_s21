@@ -79,7 +79,8 @@ Valid zero readings stay zero.
 
 Timer/schedule switches toggle settings already configured on the unit; they do
 not edit schedules or timer durations. The filter-reset button restarts the
-existing interval; **changing that interval is not yet implemented**.
+existing interval. The “Filter replacement interval” number (configuration) sets
+that interval in days: 0 turns the filter timer off, otherwise 70–365 (HR 58).
 
 Filter attention uses the controller's IR31 status: 0 means clean; 1 means the
 intake filter is clogged; 2 means the extract filter is clogged; 3 means both

@@ -4,8 +4,8 @@ from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from pybls21 import S21Client
 
+from .client import S21Client
 from .const import DOMAIN
 from .coordinator import S21ConfigEntry, S21Coordinator
 

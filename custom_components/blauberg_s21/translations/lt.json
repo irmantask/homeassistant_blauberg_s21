@@ -147,6 +147,9 @@
       },
       "manual_rotor_speed": {
         "name": "Rankinis rotoriaus greitis"
+      },
+      "filter_interval": {
+        "name": "Filtro keitimo intervalas"
       }
     },
     "select": {

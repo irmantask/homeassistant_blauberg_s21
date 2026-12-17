@@ -3,12 +3,13 @@
 import math
 
 from homeassistant.components.number import NumberEntity, NumberMode
-from homeassistant.const import PERCENTAGE
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from pybls21 import BypassType
 
+from .client import FILTER_INTERVAL_MAX
 from .climate import schedule_active_error
 from .coordinator import S21ConfigEntry
 from .entity import S21Entity
@@ -25,6 +26,7 @@ async def async_setup_entry(
         BypassType.ROTOR_ANALOGUE,
     ):
         entities.append(S21Percentage(entry, "manual_bypass_position"))
+    entities.append(S21FilterInterval(entry))
     async_add_entities(entities)
 
 
@@ -83,3 +85,36 @@ class S21Percentage(S21Entity, NumberEntity):
                 )
 
         await self.coordinator.async_execute(command)
+
+
+class S21FilterInterval(S21Entity, NumberEntity):
+    """Filter replacement interval in days; 0 turns the timer off."""
+
+    _attr_translation_key = "filter_interval"
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_native_min_value = 0
+    _attr_native_max_value = FILTER_INTERVAL_MAX
+    _attr_native_step = 1
+    _attr_native_unit_of_measurement = UnitOfTime.DAYS
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, entry: S21ConfigEntry) -> None:
+        super().__init__(entry, "filter_interval")
+
+    @property
+    def native_value(self) -> float | None:
+        return self.coordinator.client.filter_interval_days
+
+    async def async_set_native_value(self, value: float) -> None:
+        if (
+            isinstance(value, bool)
+            or not math.isfinite(value)
+            or not value.is_integer()
+        ):
+            raise ServiceValidationError(
+                "Filter interval must be a whole number of days"
+            )
+        days = int(value)
+        await self.coordinator.async_execute(
+            lambda: self.coordinator.client.set_filter_interval_days(days)
+        )

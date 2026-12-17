@@ -3,9 +3,10 @@
 from unittest.mock import MagicMock, patch
 
 import pytest
-from pybls21 import ClimateDevice, HVACAction, HVACMode, S21Client
+from pybls21 import ClimateDevice, HVACAction, HVACMode
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.blauberg_s21.client import S21Client
 from custom_components.blauberg_s21.const import DOMAIN
 
 
@@ -52,6 +53,7 @@ def snapshot():
 def client(snapshot):
     client = MagicMock(spec=S21Client)
     client.poll.return_value = snapshot
+    client.filter_interval_days = 90
     with (
         patch("custom_components.blauberg_s21.S21Client", return_value=client),
         patch(

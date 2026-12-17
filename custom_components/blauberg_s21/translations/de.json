@@ -144,6 +144,9 @@
       },
       "manual_rotor_speed": {
         "name": "Manuelle Rotordrehzahl"
+      },
+      "filter_interval": {
+        "name": "Filterwechselintervall"
       }
     },
     "select": {
