@@ -14,6 +14,7 @@ from custom_components.blauberg_s21.client import (
     S21Client,
 )
 from custom_components.blauberg_s21.number import SETTINGS, S21Setting
+from custom_components.blauberg_s21.sensor import OPTIONAL_SENSORS, S21OptionalSensor
 
 
 async def test_holding_registers_are_kept():
@@ -96,3 +97,36 @@ async def test_humidity_setpoint_needs_sensor(hass, entry, client, snapshot):
     await hass.config_entries.async_setup(entry.entry_id)
     assert hass.states.get("number.blauberg_s21_humidity_setpoint") is None
     assert hass.states.get("number.blauberg_s21_filter_replacement_interval")
+
+
+async def test_optional_sensor_values():
+    client = S21Client("s21.local", 502)
+    assert client.temperature(5) is None
+    assert client.battery_voltage() is None
+    registers = [0] * 39
+    registers[5] = 206  # 20.6 °C
+    registers[6] = 0x10000 - 32768  # missing
+    registers[7] = 32767  # shorted
+    registers[8] = 0x10000 - 25  # -2.5 °C
+    registers[9] = 3012
+    registers[12] = 640
+    with patch.object(
+        BaseS21Client, "_read_input_registers", AsyncMock(return_value=registers)
+    ):
+        await client._read_input_registers(0, 39)
+        await client._read_input_registers(52, 2)
+    assert client.temperature(5) == 20.6
+    assert client.temperature(6) is None
+    assert client.temperature(7) is None
+    assert client.temperature(8) == -2.5
+    assert client.battery_voltage() == 3.012
+    assert client.reading(12) == 640
+    assert client.reading(13) is None
+
+
+async def test_optional_sensor_entity(hass, entry, client):
+    await hass.config_entries.async_setup(entry.entry_id)
+    client.temperature.return_value = 21.5
+    panel = S21OptionalSensor(entry, OPTIONAL_SENSORS[0])
+    assert panel.native_value == 21.5
+    assert not OPTIONAL_SENSORS[0].entity_registry_enabled_default

@@ -11,8 +11,11 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
+    CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+    CONCENTRATION_PARTS_PER_MILLION,
     PERCENTAGE,
     EntityCategory,
+    UnitOfElectricPotential,
     UnitOfPressure,
     UnitOfTemperature,
     UnitOfTime,
@@ -22,6 +25,20 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from pybls21 import BypassType, ClimateDevice
 
+from .client import (
+    IR_CUR_CO2_EXT,
+    IR_CUR_CO2_INT,
+    IR_CUR_PM25_EXT,
+    IR_CUR_PM25_INT,
+    IR_CUR_RH_EXT,
+    IR_CUR_TEMP_AFTER_PREHEATER,
+    IR_CUR_TEMP_BEFORE_MAIN_HEATER,
+    IR_CUR_TEMP_EXT,
+    IR_CUR_TEMP_WATER,
+    IR_CUR_VOC_EXT,
+    IR_CUR_VOC_INT,
+    S21Client,
+)
 from .coordinator import S21ConfigEntry
 from .entity import S21Entity
 
@@ -214,10 +231,15 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: S21ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     async_add_entities(
-        S21Sensor(entry, description)
-        for description in SENSORS
-        if description.key != "bypass_position"
-        or entry.runtime_data.data.bypass_type != BypassType.NOT_AVAILABLE
+        [
+            *(
+                S21Sensor(entry, description)
+                for description in SENSORS
+                if description.key != "bypass_position"
+                or entry.runtime_data.data.bypass_type != BypassType.NOT_AVAILABLE
+            ),
+            *(S21OptionalSensor(entry, d) for d in OPTIONAL_SENSORS),
+        ]
     )
 
 
@@ -248,3 +270,96 @@ class S21Sensor(S21Entity, SensorEntity):
         if self.entity_description.key == "alarm_state":
             return {"alarm_codes": list(self.coordinator.data.alarm_codes)}
         return None
+
+
+@dataclass(frozen=True, kw_only=True)
+class S21OptionalSensorDescription(SensorEntityDescription):
+    """A reading from an optional sensor, kept by the client after each poll."""
+
+    client_fn: Callable[[S21Client], float | int | None]
+
+
+def _temperature(key: str, address: int) -> S21OptionalSensorDescription:
+    return S21OptionalSensorDescription(
+        key=key,
+        translation_key=key,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+        client_fn=lambda c: c.temperature(address),
+    )
+
+
+def _reading(
+    key: str, address: int, device_class: SensorDeviceClass | None, unit: str
+) -> S21OptionalSensorDescription:
+    return S21OptionalSensorDescription(
+        key=key,
+        translation_key=key,
+        device_class=device_class,
+        native_unit_of_measurement=unit,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+        client_fn=lambda c: c.reading(address),
+    )
+
+
+OPTIONAL_SENSORS = (
+    _temperature("panel_temperature", IR_CUR_TEMP_EXT),
+    _temperature("after_preheater_temperature", IR_CUR_TEMP_AFTER_PREHEATER),
+    _temperature("before_main_heater_temperature", IR_CUR_TEMP_BEFORE_MAIN_HEATER),
+    _temperature("return_water_temperature", IR_CUR_TEMP_WATER),
+    _reading(
+        "external_humidity", IR_CUR_RH_EXT, SensorDeviceClass.HUMIDITY, PERCENTAGE
+    ),
+    _reading(
+        "co2", IR_CUR_CO2_INT, SensorDeviceClass.CO2, CONCENTRATION_PARTS_PER_MILLION
+    ),
+    _reading(
+        "external_co2",
+        IR_CUR_CO2_EXT,
+        SensorDeviceClass.CO2,
+        CONCENTRATION_PARTS_PER_MILLION,
+    ),
+    _reading(
+        "pm25",
+        IR_CUR_PM25_INT,
+        SensorDeviceClass.PM25,
+        CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+    ),
+    _reading(
+        "external_pm25",
+        IR_CUR_PM25_EXT,
+        SensorDeviceClass.PM25,
+        CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+    ),
+    _reading("voc", IR_CUR_VOC_INT, None, PERCENTAGE),
+    _reading("external_voc", IR_CUR_VOC_EXT, None, PERCENTAGE),
+    S21OptionalSensorDescription(
+        key="clock_battery",
+        translation_key="clock_battery",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        client_fn=lambda c: c.battery_voltage(),
+    ),
+)
+
+
+class S21OptionalSensor(S21Entity, SensorEntity):
+    """Optional sensor, disabled by default; enable it if it is fitted."""
+
+    entity_description: S21OptionalSensorDescription
+
+    def __init__(
+        self, entry: S21ConfigEntry, description: S21OptionalSensorDescription
+    ) -> None:
+        super().__init__(entry, description.key)
+        self.entity_description = description
+
+    @property
+    def native_value(self) -> float | int | None:
+        return self.entity_description.client_fn(self.coordinator.client)

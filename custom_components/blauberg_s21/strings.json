@@ -117,6 +117,42 @@
       },
       "rotor_position": {
         "name": "Rotor control position"
+      },
+      "panel_temperature": {
+        "name": "Control panel temperature"
+      },
+      "after_preheater_temperature": {
+        "name": "Supply temperature after preheater"
+      },
+      "before_main_heater_temperature": {
+        "name": "Supply temperature after main heater"
+      },
+      "return_water_temperature": {
+        "name": "Return water temperature"
+      },
+      "external_humidity": {
+        "name": "External humidity"
+      },
+      "co2": {
+        "name": "CO2"
+      },
+      "external_co2": {
+        "name": "External CO2"
+      },
+      "pm25": {
+        "name": "PM2.5"
+      },
+      "external_pm25": {
+        "name": "External PM2.5"
+      },
+      "voc": {
+        "name": "VOC"
+      },
+      "external_voc": {
+        "name": "External VOC"
+      },
+      "clock_battery": {
+        "name": "Clock battery"
       }
     },
     "button": {

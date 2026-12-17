@@ -117,6 +117,42 @@
       },
       "rotor_position": {
         "name": "Rotorsteuerposition"
+      },
+      "panel_temperature": {
+        "name": "Bedienfeldtemperatur"
+      },
+      "after_preheater_temperature": {
+        "name": "Zulufttemperatur nach Vorheizung"
+      },
+      "before_main_heater_temperature": {
+        "name": "Zulufttemperatur nach Nachheizung"
+      },
+      "return_water_temperature": {
+        "name": "Rücklauftemperatur"
+      },
+      "external_humidity": {
+        "name": "Externe Luftfeuchtigkeit"
+      },
+      "co2": {
+        "name": "CO2"
+      },
+      "external_co2": {
+        "name": "Externes CO2"
+      },
+      "pm25": {
+        "name": "PM2.5"
+      },
+      "external_pm25": {
+        "name": "Externes PM2.5"
+      },
+      "voc": {
+        "name": "VOC"
+      },
+      "external_voc": {
+        "name": "Externes VOC"
+      },
+      "clock_battery": {
+        "name": "Uhrenbatterie"
       }
     },
     "button": {

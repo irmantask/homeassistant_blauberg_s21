@@ -90,6 +90,11 @@ B55-8-1 Modbus table, read from the existing poll without extra requests):
 - Humidity setpoint, 40–80 % (HR 45), only when a humidity sensor is fitted.
 - Winter/summer changeover temperature, 5–15 °C (HR 52).
 
+Optional sensors, disabled by default (enable the ones fitted to your unit):
+control panel temperature, supply temperatures after the pre/main heater,
+return water temperature, external humidity, CO2, PM2.5 and VOC (main and
+external sensors), and the clock battery voltage. Missing sensors show unknown.
+
 A read-only “Fireplace mode” binary sensor shows coil 4 (mode started by the
 fireplace switch input).
 

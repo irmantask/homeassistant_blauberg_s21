@@ -40,11 +40,63 @@ def validate_setting(address: int, value: int) -> None:
         raise ValueError("Filter interval must be 0 (off) or 70-365 days")
 
 
+# Optional sensor input registers; 0 or -32768 means the sensor is missing.
+IR_CUR_TEMP_EXT = 5  # Wired control panel temperature, 0.1 °C
+IR_CUR_TEMP_AFTER_PREHEATER = 6
+IR_CUR_TEMP_BEFORE_MAIN_HEATER = 7
+IR_CUR_TEMP_WATER = 8  # Return water temperature
+IR_CUR_VBAT = 9  # Clock battery, mV
+IR_CUR_RH_EXT = 11
+IR_CUR_CO2_INT = 12
+IR_CUR_CO2_EXT = 13
+IR_CUR_PM25_INT = 14
+IR_CUR_PM25_EXT = 15
+IR_CUR_VOC_INT = 16
+IR_CUR_VOC_EXT = 17
+
+_TEMP_MISSING = -32768
+_TEMP_SHORTED = 32767
+
+
+def _signed(value: int) -> int:
+    return value - 0x10000 if value >= 0x8000 else value
+
+
 class S21Client(BaseS21Client):
     """pybls21 client that keeps the polled settings and fireplace state."""
 
     holding_registers: list[int] | None = None
+    input_registers: list[int] | None = None
     is_fireplace: bool | None = None
+
+    def _input(self, address: int) -> int | None:
+        registers = self.input_registers
+        return registers[address] if registers and address < len(registers) else None
+
+    def temperature(self, address: int) -> float | None:
+        """Optional temperature in °C; None when missing or shorted."""
+        raw = self._input(address)
+        if raw is None:
+            return None
+        value = _signed(raw)
+        if value in (_TEMP_MISSING, _TEMP_SHORTED):
+            return None
+        return value / 10
+
+    def reading(self, address: int) -> int | None:
+        """Optional sensor value; None when the sensor is missing (0)."""
+        value = self._input(address)
+        return value or None
+
+    def battery_voltage(self) -> float | None:
+        raw = self._input(IR_CUR_VBAT)
+        return raw / 1000 if raw else None
+
+    async def _read_input_registers(self, address: int, count: int) -> list[int]:
+        registers = await super()._read_input_registers(address, count)
+        if address == 0:
+            self.input_registers = registers
+        return registers
 
     def setting(self, address: int) -> int | None:
         """Last polled value of a holding register."""

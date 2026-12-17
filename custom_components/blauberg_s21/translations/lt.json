@@ -120,6 +120,42 @@
       },
       "rotor_position": {
         "name": "Rotoriaus valdymo padėtis"
+      },
+      "panel_temperature": {
+        "name": "Valdymo pulto temperatūra"
+      },
+      "after_preheater_temperature": {
+        "name": "Tiekiamo oro temperatūra po pašildytuvo"
+      },
+      "before_main_heater_temperature": {
+        "name": "Tiekiamo oro temperatūra po šildytuvo"
+      },
+      "return_water_temperature": {
+        "name": "Grįžtamo vandens temperatūra"
+      },
+      "external_humidity": {
+        "name": "Išorinio jutiklio drėgmė"
+      },
+      "co2": {
+        "name": "CO2"
+      },
+      "external_co2": {
+        "name": "Išorinio jutiklio CO2"
+      },
+      "pm25": {
+        "name": "PM2.5"
+      },
+      "external_pm25": {
+        "name": "Išorinio jutiklio PM2.5"
+      },
+      "voc": {
+        "name": "VOC"
+      },
+      "external_voc": {
+        "name": "Išorinio jutiklio VOC"
+      },
+      "clock_battery": {
+        "name": "Laikrodžio baterija"
       }
     },
     "button": {
