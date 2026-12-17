@@ -59,6 +59,7 @@ def client(snapshot):
     client.temperature.return_value = None
     client.reading.return_value = None
     client.battery_voltage.return_value = None
+    client.config_state.return_value = None
     with (
         patch("custom_components.blauberg_s21.S21Client", return_value=client),
         patch(

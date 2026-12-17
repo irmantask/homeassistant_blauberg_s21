@@ -153,6 +153,39 @@
       },
       "clock_battery": {
         "name": "Uhrenbatterie"
+      },
+      "temperature_control_sensor": {
+        "name": "Regelfühler Temperatur",
+        "state": {
+          "extract": "Abluft",
+          "panel": "Bedienfeld",
+          "supply": "Zuluft"
+        }
+      },
+      "main_heater_type": {
+        "name": "Nachheizregister",
+        "state": {
+          "none": "Keins",
+          "electric": "Elektrisch",
+          "water": "Warmwasser"
+        }
+      },
+      "cooler_type": {
+        "name": "Kühlregister",
+        "state": {
+          "none": "Keins",
+          "relay": "Relais",
+          "analog": "Analog 0-10 V"
+        }
+      },
+      "frost_protection": {
+        "name": "Frostschutz",
+        "state": {
+          "off": "Aus",
+          "preheater": "Vorheizung",
+          "bypass_rotor": "Bypass/Rotor",
+          "fan_imbalance": "Ventilator-Unwucht"
+        }
       }
     },
     "button": {

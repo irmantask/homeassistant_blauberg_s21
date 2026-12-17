@@ -19,6 +19,9 @@ from custom_components.blauberg_s21.select import S21BypassMode
 from custom_components.blauberg_s21.sensor import SENSORS, S21Sensor
 from custom_components.blauberg_s21.switch import SWITCHES, S21Switch
 
+# Entities read cached values from the client; these calls do no I/O.
+CACHE_READS = {"setting", "config_state", "temperature", "reading", "battery_voltage"}
+
 
 def entity_id(hass, entry, platform, key):
     return er.async_get(hass).async_get_entity_id(
@@ -160,7 +163,7 @@ async def test_manual_fan_percentage_confirms_configured_value(
         },
         blocking=True,
     )
-    io_calls = [c for c in client.mock_calls if c[0] != "setting"]
+    io_calls = [c for c in client.mock_calls if c[0] not in CACHE_READS]
     assert io_calls[-3:] == [
         call.set_manual_fan_speed_percent(42),
         call.set_fan_mode(255),

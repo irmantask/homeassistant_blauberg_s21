@@ -14,7 +14,11 @@ from custom_components.blauberg_s21.client import (
     S21Client,
 )
 from custom_components.blauberg_s21.number import SETTINGS, S21Setting
-from custom_components.blauberg_s21.sensor import OPTIONAL_SENSORS, S21OptionalSensor
+from custom_components.blauberg_s21.sensor import (
+    OPTIONAL_SENSORS,
+    S21ConfigSensor,
+    S21OptionalSensor,
+)
 
 
 async def test_holding_registers_are_kept():
@@ -130,3 +134,24 @@ async def test_optional_sensor_entity(hass, entry, client):
     panel = S21OptionalSensor(entry, OPTIONAL_SENSORS[0])
     assert panel.native_value == 21.5
     assert not OPTIONAL_SENSORS[0].entity_registry_enabled_default
+
+
+async def test_config_states():
+    client = S21Client("s21.local", 502)
+    assert client.config_state(54) is None
+    registers = [0] * 76
+    registers[53], registers[54], registers[55], registers[56] = 2, 1, 0, 9
+    client.holding_registers = registers
+    assert client.config_state(53) == "supply"
+    assert client.config_state(54) == "electric"
+    assert client.config_state(55) == "none"
+    assert client.config_state(56) is None  # undocumented value
+
+
+async def test_config_sensor_entity(hass, entry, client):
+
+    await hass.config_entries.async_setup(entry.entry_id)
+    client.config_state.return_value = "electric"
+    sensor = S21ConfigSensor(entry, "main_heater_type", 54)
+    assert sensor.native_value == "electric"
+    assert sensor.options == ["none", "electric", "water"]

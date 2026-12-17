@@ -26,6 +26,11 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from pybls21 import BypassType, ClimateDevice
 
 from .client import (
+    CONFIG_STATES,
+    HR_COOLER_TYPE,
+    HR_DEF_MODE,
+    HR_MAIN_HEATER_TYPE,
+    HR_SEL_TEMP_SENSOR,
     IR_CUR_CO2_EXT,
     IR_CUR_CO2_INT,
     IR_CUR_PM25_EXT,
@@ -239,6 +244,7 @@ async def async_setup_entry(
                 or entry.runtime_data.data.bypass_type != BypassType.NOT_AVAILABLE
             ),
             *(S21OptionalSensor(entry, d) for d in OPTIONAL_SENSORS),
+            *(S21ConfigSensor(entry, key, addr) for key, addr in CONFIG_SENSORS),
         ]
     )
 
@@ -363,3 +369,28 @@ class S21OptionalSensor(S21Entity, SensorEntity):
     @property
     def native_value(self) -> float | int | None:
         return self.entity_description.client_fn(self.coordinator.client)
+
+
+CONFIG_SENSORS = (
+    ("temperature_control_sensor", HR_SEL_TEMP_SENSOR),
+    ("main_heater_type", HR_MAIN_HEATER_TYPE),
+    ("cooler_type", HR_COOLER_TYPE),
+    ("frost_protection", HR_DEF_MODE),
+)
+
+
+class S21ConfigSensor(S21Entity, SensorEntity):
+    """How the unit is configured (heater, cooler, frost protection, control)."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, entry: S21ConfigEntry, key: str, address: int) -> None:
+        super().__init__(entry, key)
+        self._attr_translation_key = key
+        self._address = address
+        self._attr_options = list(CONFIG_STATES[address].values())
+
+    @property
+    def native_value(self) -> str | None:
+        return self.coordinator.client.config_state(self._address)

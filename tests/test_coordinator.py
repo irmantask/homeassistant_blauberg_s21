@@ -5,6 +5,9 @@ import asyncio
 import pytest
 from homeassistant.exceptions import HomeAssistantError
 
+# Entities read cached values from the client; these calls do no I/O.
+CACHE_READS = {"setting", "config_state", "temperature", "reading", "battery_voltage"}
+
 
 async def test_whole_command_deadline_cleans_up_and_recovers(
     hass, entry, client, monkeypatch
@@ -59,7 +62,7 @@ async def test_commands_and_confirmation_polls_are_serialized(hass, entry, clien
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
     # Entities read cached settings on every update; only I/O order matters.
-    assert [item[0] for item in client.mock_calls if item[0] != "setting"] == [
+    assert [item[0] for item in client.mock_calls if item[0] not in CACHE_READS] == [
         "turn_on",
         "poll",
         "turn_off",

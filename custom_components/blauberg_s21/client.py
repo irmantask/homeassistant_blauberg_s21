@@ -16,6 +16,18 @@ HR_SET_RH = 45
 HR_SET_TEMP_WINTER_SUMMER = 52
 HR_SET_FILTER_TIMER = 58  # 0 turns the timer off, otherwise 70-365 days
 
+# Read-only configuration, shown as diagnostics (value -> state key).
+HR_SEL_TEMP_SENSOR = 53
+HR_MAIN_HEATER_TYPE = 54
+HR_COOLER_TYPE = 55
+HR_DEF_MODE = 56
+CONFIG_STATES = {
+    HR_SEL_TEMP_SENSOR: {0: "extract", 1: "panel", 2: "supply"},
+    HR_MAIN_HEATER_TYPE: {0: "none", 1: "electric", 2: "water"},
+    HR_COOLER_TYPE: {0: "none", 1: "relay", 2: "analog"},
+    HR_DEF_MODE: {0: "off", 1: "preheater", 2: "bypass_rotor", 3: "fan_imbalance"},
+}
+
 FILTER_INTERVAL_MIN = 70
 FILTER_INTERVAL_MAX = 365
 
@@ -97,6 +109,11 @@ class S21Client(BaseS21Client):
         if address == 0:
             self.input_registers = registers
         return registers
+
+    def config_state(self, address: int) -> str | None:
+        """Documented state name of a configuration register, if known."""
+        value = self.setting(address)
+        return None if value is None else CONFIG_STATES[address].get(value)
 
     def setting(self, address: int) -> int | None:
         """Last polled value of a holding register."""

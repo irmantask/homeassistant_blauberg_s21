@@ -153,6 +153,39 @@
       },
       "clock_battery": {
         "name": "Clock battery"
+      },
+      "temperature_control_sensor": {
+        "name": "Temperature control sensor",
+        "state": {
+          "extract": "Extract air",
+          "panel": "Control panel",
+          "supply": "Supply air"
+        }
+      },
+      "main_heater_type": {
+        "name": "Main heater",
+        "state": {
+          "none": "None",
+          "electric": "Electric",
+          "water": "Water"
+        }
+      },
+      "cooler_type": {
+        "name": "Cooler",
+        "state": {
+          "none": "None",
+          "relay": "Relay",
+          "analog": "Analog 0-10 V"
+        }
+      },
+      "frost_protection": {
+        "name": "Frost protection",
+        "state": {
+          "off": "Off",
+          "preheater": "Preheater",
+          "bypass_rotor": "Bypass/rotor",
+          "fan_imbalance": "Fan imbalance"
+        }
       }
     },
     "button": {

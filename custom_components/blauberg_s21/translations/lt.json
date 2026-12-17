@@ -156,6 +156,39 @@
       },
       "clock_battery": {
         "name": "Laikrodžio baterija"
+      },
+      "temperature_control_sensor": {
+        "name": "Temperatūros reguliavimo jutiklis",
+        "state": {
+          "extract": "Ištraukiamas oras",
+          "panel": "Valdymo pultas",
+          "supply": "Tiekiamas oras"
+        }
+      },
+      "main_heater_type": {
+        "name": "Šildytuvas",
+        "state": {
+          "none": "Nėra",
+          "electric": "Elektrinis",
+          "water": "Vandeninis"
+        }
+      },
+      "cooler_type": {
+        "name": "Aušintuvas",
+        "state": {
+          "none": "Nėra",
+          "relay": "Relinis",
+          "analog": "Analoginis 0–10 V"
+        }
+      },
+      "frost_protection": {
+        "name": "Apsauga nuo užšalimo",
+        "state": {
+          "off": "Išjungta",
+          "preheater": "Pašildytuvas",
+          "bypass_rotor": "Apvadas/rotorius",
+          "fan_imbalance": "Ventiliatorių disbalansas"
+        }
       }
     },
     "button": {
