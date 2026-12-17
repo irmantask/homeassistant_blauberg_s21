@@ -1,7 +1,7 @@
 # Blauberg S21 for Home Assistant
 
 > Fork of [jvitkauskas/homeassistant_blauberg_s21](https://github.com/jvitkauskas/homeassistant_blauberg_s21)
-> 0.6.2. Versions are numbered `<upstream>.<n>` (this one: 0.6.2.1).
+> 0.6.2. Versions are numbered `<upstream>.<n>` (this one: 0.6.2.2).
 >
 > Changes compared to upstream:
 >
@@ -15,6 +15,8 @@
 > - Optional sensors, disabled by default: control panel and extra supply
 >   temperatures, return water, external humidity, CO2, PM2.5, VOC and the
 >   clock battery.
+> - Diagnostic sensors for the configured main heater, cooler, frost protection
+>   and temperature control sensor (HR 53-56).
 >
 > Register numbers come from the S21 Modbus table (B55-8-1). Install from this
 > repository as a custom integration.
