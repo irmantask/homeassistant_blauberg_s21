@@ -24,6 +24,7 @@ from .entity import S21Entity
 PARALLEL_UPDATES = 0
 FAN_LABELS = {1: FAN_LOW, 2: FAN_MEDIUM, 3: FAN_HIGH}
 FAN_VALUES = {value: key for key, value in FAN_LABELS.items()} | {"custom": 255}
+SCHEDULE_ACTIVE = "Turn off the weekly schedule to change the fan speed"
 
 
 async def async_setup_entry(
@@ -99,7 +100,12 @@ class BlS21ClimateEntity(S21Entity, ClimateEntity):
 
     @property
     def fan_mode(self) -> str | None:
-        mode = self.coordinator.data.fan_mode
+        data = self.coordinator.data
+        if data.is_schedule_mode:
+            # The weekly schedule overrides the manual setting.
+            level = data.fan_level_schedule_mode
+            return self._fan_label(level) if level in data.fan_modes else None
+        mode = data.fan_mode
         return self._fan_label(mode) if mode is not None else None
 
     @property
@@ -122,6 +128,8 @@ class BlS21ClimateEntity(S21Entity, ClimateEntity):
             raise ServiceValidationError("Invalid fan mode") from error
         if mode not in self.coordinator.data.fan_modes:
             raise ServiceValidationError("Fan mode is not supported by this device")
+        if self.coordinator.data.is_schedule_mode:
+            raise ServiceValidationError(SCHEDULE_ACTIVE)
         await self.coordinator.async_execute(
             lambda: self.coordinator.client.set_fan_mode(mode)
         )

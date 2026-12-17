@@ -9,6 +9,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from pybls21 import BypassType
 
+from .climate import SCHEDULE_ACTIVE
 from .coordinator import S21ConfigEntry
 from .entity import S21Entity
 
@@ -63,6 +64,11 @@ class S21Percentage(S21Entity, NumberEntity):
         ):
             raise ServiceValidationError("Percentage must be an integer from 0 to 100")
         percentage = int(value)
+        if (
+            self._key == "manual_fan_speed_percent"
+            and self.coordinator.data.is_schedule_mode
+        ):
+            raise ServiceValidationError(SCHEDULE_ACTIVE)
 
         async def command() -> None:
             client = self.coordinator.client

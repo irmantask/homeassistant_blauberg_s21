@@ -13,6 +13,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.blauberg_s21 import async_migrate_entry
 from custom_components.blauberg_s21.climate import BlS21ClimateEntity
 from custom_components.blauberg_s21.const import DOMAIN
+from custom_components.blauberg_s21.number import S21Percentage
 
 
 async def test_setup_poll_once_and_unload(hass, entry, client):
@@ -114,6 +115,26 @@ async def test_invalid_values_and_five_level_fans(hass, entry, client, snapshot)
         await climate.async_set_fan_mode("4")
     assert climate.available
     entry.runtime_data.async_set_updated_data(replace(snapshot, fan_mode=None))
+    assert climate.fan_mode is None
+
+
+async def test_weekly_schedule_fan_level(hass, entry, client, snapshot):
+    client.poll.return_value = replace(
+        snapshot, is_schedule_mode=True, fan_level_schedule_mode=3, fan_mode=1
+    )
+    await hass.config_entries.async_setup(entry.entry_id)
+    climate = BlS21ClimateEntity(entry)
+    assert climate.fan_mode == "high"
+    with pytest.raises(ServiceValidationError):
+        await climate.async_set_fan_mode("low")
+    number = S21Percentage(entry, "manual_fan_speed_percent")
+    with pytest.raises(ServiceValidationError):
+        await number.async_set_native_value(40)
+    client.set_fan_mode.assert_not_called()
+    client.set_manual_fan_speed_percent.assert_not_called()
+    entry.runtime_data.async_set_updated_data(
+        replace(client.poll.return_value, fan_level_schedule_mode=0)
+    )
     assert climate.fan_mode is None
 
 
