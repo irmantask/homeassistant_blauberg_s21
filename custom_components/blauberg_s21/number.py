@@ -9,7 +9,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from pybls21 import BypassType
 
-from .climate import SCHEDULE_ACTIVE
+from .climate import schedule_active_error
 from .coordinator import S21ConfigEntry
 from .entity import S21Entity
 
@@ -68,7 +68,7 @@ class S21Percentage(S21Entity, NumberEntity):
             self._key == "manual_fan_speed_percent"
             and self.coordinator.data.is_schedule_mode
         ):
-            raise ServiceValidationError(SCHEDULE_ACTIVE)
+            raise schedule_active_error()
 
         async def command() -> None:
             client = self.coordinator.client

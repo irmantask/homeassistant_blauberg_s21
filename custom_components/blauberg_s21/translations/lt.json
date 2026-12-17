@@ -200,5 +200,10 @@
         "name": "Aktyvus vėsinimas"
       }
     }
+  },
+  "exceptions": {
+    "schedule_active": {
+      "message": "Išjunkite savaitės programą, kad galėtumėte keisti ventiliatoriaus greitį"
+    }
   }
 }

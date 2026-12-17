@@ -197,5 +197,10 @@
         "name": "Cooling active"
       }
     }
+  },
+  "exceptions": {
+    "schedule_active": {
+      "message": "Turn off the weekly schedule to change the fan speed"
+    }
   }
 }

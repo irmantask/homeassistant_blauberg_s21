@@ -18,13 +18,20 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from pybls21 import HVACMode as S21HVACMode
 
+from .const import DOMAIN
 from .coordinator import S21ConfigEntry
 from .entity import S21Entity
 
 PARALLEL_UPDATES = 0
 FAN_LABELS = {1: FAN_LOW, 2: FAN_MEDIUM, 3: FAN_HIGH}
 FAN_VALUES = {value: key for key, value in FAN_LABELS.items()} | {"custom": 255}
-SCHEDULE_ACTIVE = "Turn off the weekly schedule to change the fan speed"
+
+
+def schedule_active_error() -> ServiceValidationError:
+    """The weekly schedule would override a manual fan change."""
+    return ServiceValidationError(
+        translation_domain=DOMAIN, translation_key="schedule_active"
+    )
 
 
 async def async_setup_entry(
@@ -129,7 +136,7 @@ class BlS21ClimateEntity(S21Entity, ClimateEntity):
         if mode not in self.coordinator.data.fan_modes:
             raise ServiceValidationError("Fan mode is not supported by this device")
         if self.coordinator.data.is_schedule_mode:
-            raise ServiceValidationError(SCHEDULE_ACTIVE)
+            raise schedule_active_error()
         await self.coordinator.async_execute(
             lambda: self.coordinator.client.set_fan_mode(mode)
         )

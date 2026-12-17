@@ -197,5 +197,10 @@
         "name": "Kühlung aktiv"
       }
     }
+  },
+  "exceptions": {
+    "schedule_active": {
+      "message": "Schalten Sie das Wochenprogramm aus, um die Lüfterstufe zu ändern"
+    }
   }
 }
